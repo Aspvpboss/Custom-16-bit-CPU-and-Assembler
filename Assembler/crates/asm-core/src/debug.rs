@@ -1,6 +1,13 @@
 use crate::error::*;
 use std::fs;
 
+// this is optional info for knowing memory usage
+use peak_alloc::PeakAlloc;
+
+#[global_allocator]
+pub static PEAK_ALLOC: PeakAlloc = PeakAlloc;
+
+
 pub fn write_dump_file(name: &str, data: String) -> Result<(), AsmError> {
 
     if let Err(_) = fs::create_dir_all("debug"){

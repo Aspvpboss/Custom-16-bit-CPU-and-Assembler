@@ -1,5 +1,7 @@
 use asm_core::error::*;
 use std::process::ExitCode;
+use asm_core::debug::PEAK_ALLOC;
+
 
 pub fn main() -> ExitCode{
 
@@ -9,7 +11,9 @@ pub fn main() -> ExitCode{
         }
 
         return ExitCode::FAILURE;
-    };
+    };    
+    
+    println!("Peak heap usage: {} bytes", PEAK_ALLOC.peak_usage());
 
     return ExitCode::SUCCESS;
 }
