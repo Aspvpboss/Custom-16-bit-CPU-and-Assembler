@@ -37,7 +37,14 @@ fn source_file_to_string_hashmap<'a>(source_files: &'a [String], errors: &mut Ve
                 continue;
             }
         };
-        
+
+        if file_string.contains("@start") || file_string.contains("@end") {
+            errors.push(AsmError::new(AsmErrorType::PREPRO(format!("Illegal @start directive found in {}", source_file))))
+        }
+        if file_string.contains("@end") {
+            errors.push(AsmError::new(AsmErrorType::PREPRO(format!("Illegal @end directive found in {}", source_file))))
+        }
+
         Include::insert_start_end_directives(&mut file_string, source_file);
         let mut line_stack: Vec<String> = file_string
             .lines()
