@@ -25,9 +25,10 @@ immediates
     #0xff
     #0b0000
 
-array type
+arrays type
     .byte
     .word
+    .float
     .ascii
 
 .at address
@@ -35,20 +36,38 @@ array type
 
 ```
 
-### Identifiers
-
+### Comments
 ```
+// single line comment
 
-// comments
-/* 
+/*
     multi
     line
     comment
 */
 
-// label
+```
+
+
+### Identifiers
+
+```
+
 label:
-    // content
+    // instructions 
+
+
+label: .byte {#255, #255, #-127, #4}
+label: .word {#65536, #1, #2, #4}
+label: .ascii "string"
+
+```
+
+
+### Random Example 
+
+```
+label:
     mov r0, r2;
     mov r0 [r2];
     mov r0 [r2, r0];

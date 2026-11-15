@@ -56,7 +56,7 @@ struct Include;
 impl Include {
     pub fn insert_start_end_directives(sum_files: &mut String, file_name : &str) {
         sum_files.insert_str(0, format!("@start {file_name}\n").as_str());
-        sum_files.push_str(format!("\n@end {file_name}").as_str());
+        sum_files.push_str(format!("\n@end").as_str());
     }
 
 

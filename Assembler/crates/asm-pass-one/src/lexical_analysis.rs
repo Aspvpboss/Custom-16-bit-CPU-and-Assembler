@@ -31,7 +31,7 @@ pub fn run(mut preprocessed_src: String, user_args: &UserArgs) -> Result<(), Vec
 
     while let Some((raw_token, remaining)) = tokenizer::next_token(preprocessed_src, &mut current_location.row) {
 
-        if raw_token == "@start" || raw_token == "@end" {
+        if raw_token == "@start" {
             prev_raw_token = raw_token;
             preprocessed_src = remaining;
             continue;
@@ -45,7 +45,7 @@ pub fn run(mut preprocessed_src: String, user_args: &UserArgs) -> Result<(), Vec
             continue;
         }
 
-        if prev_raw_token == "@end" {
+        if raw_token == "@end" {
             if let Some(prev_location) = token_location_stack.pop() {
                 current_location = prev_location;
             };
