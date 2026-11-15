@@ -54,11 +54,12 @@ pub fn run(mut preprocessed_src: String, user_args: &UserArgs) -> Result<(), Vec
             continue;
         }
 
-        if is_token_dump {
-            token_dump.push(format!("{}: {}: {}", current_location.src_file, current_location.row, raw_token.to_string()));
-        }
 
         let token = lexer::lex_token(raw_token, current_location.row, Rc::clone(&current_location.src_file));
+        
+        if is_token_dump {
+            token_dump.push(format!("{}", token));
+        }
 
         prev_raw_token = raw_token;
         preprocessed_src = remaining;
