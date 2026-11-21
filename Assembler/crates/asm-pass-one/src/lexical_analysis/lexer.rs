@@ -3,20 +3,109 @@ use std::rc::Rc;
 use asm_core::error::*;
 
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub enum Directives {
-    GLOBAL,
+    PUBLIC,
+    BYTE,
+    WORD,
+    FLOAT,
+    ASCII,
+    AT,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
+pub enum Instructions {
+    // Memory
+    LOADI,
+    LOAD,
+    STR,
+    PUSH,
+    POP,
+    MOV,
+
+    // Control Flow
+    SYSCALL,
+    JMP,
+    JMPIF,
+    CAL,
+    CALIF,
+    RET,
+
+    // ALU
+    ADD,
+    SUB,
+    MUL,
+    DIV,
+    MOD,
+    CMP,
+    AND,
+    NOR,
+    XOR,
+    ARS,
+    LRS,
+    LLS,
+
+    // Float
+    FADD,
+    FSUB,
+    FMUL,
+    FDIV,
+    FSQRT,
+    FCMP,
+    FINT,
+    IFLO,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Registers {
+    // General Purpose / ALU
+    R0,
+    R1,
+    R2,
+    R3,
+    R4,
+    R5,
+    R6,
+    R7,
+    R8,
+    SP,
+    FP,
+    PC,
+
+    // Floating Point
+    F0,
+    F1,
+    F2,
+    F3,
+    F4,
+    F5,
+    F6,
+    F7,
+    F8,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Delimiters {
+    LBRACE,
+    RBRACE,
+    LBRACKET,
+    RBRACKET,
+    SEMICOLON,
+    COLON,
+}
+
+#[derive(Debug, PartialEq)]
 pub enum TokenType {
     DIR(Directives),
+    INST(Instructions),
+    REG(Registers),
+    DELIM(Delimiters),
     UNKNOWN(String),
 }
 
 pub struct Token {
-    kind: TokenType,    
-    location: SrcLocation,
+    pub kind: TokenType,    
+    pub location: SrcLocation,
 }
 
 
@@ -27,8 +116,115 @@ impl fmt::Display for Token {
 }
 
 
+fn lex_directives(token: &str) -> Option<TokenType> {
+    match token {
+        ".public" => {Some(TokenType::DIR(Directives::PUBLIC))},
+        ".byte" => {Some(TokenType::DIR(Directives::BYTE))},
+        ".word" => {Some(TokenType::DIR(Directives::WORD))},
+        ".float" => {Some(TokenType::DIR(Directives::FLOAT))},
+        ".ascii" => {Some(TokenType::DIR(Directives::ASCII))},
+        ".at" => {Some(TokenType::DIR(Directives::AT))},
+
+        _ => {None}
+    }
+}
+
+fn lex_instructions(token: &str) -> Option<TokenType> {
+    match token {
+        // Memory
+        "loadi" => {Some(TokenType::INST(Instructions::LOADI))},
+        "load" => {Some(TokenType::INST(Instructions::LOAD))},
+        "str" => {Some(TokenType::INST(Instructions::STR))},
+        "push" => {Some(TokenType::INST(Instructions::PUSH))},
+        "pop" => {Some(TokenType::INST(Instructions::POP))},
+        "mov" => {Some(TokenType::INST(Instructions::MOV))},
+
+        // Control flow
+        "syscall" => {Some(TokenType::INST(Instructions::SYSCALL))},
+        "jmp" => {Some(TokenType::INST(Instructions::JMP))},
+        "jmpif" => {Some(TokenType::INST(Instructions::JMPIF))},
+        "cal" => {Some(TokenType::INST(Instructions::CAL))},
+        "calif" => {Some(TokenType::INST(Instructions::CALIF))},
+        "ret" => {Some(TokenType::INST(Instructions::RET))},
+
+        // ALU
+        "add" => {Some(TokenType::INST(Instructions::ADD))},
+        "sub" => {Some(TokenType::INST(Instructions::SUB))},
+        "mul" => {Some(TokenType::INST(Instructions::MUL))},
+        "div" => {Some(TokenType::INST(Instructions::DIV))},
+        "mod" => {Some(TokenType::INST(Instructions::MOD))},
+        "cmp" => {Some(TokenType::INST(Instructions::CMP))},
+        "and" => {Some(TokenType::INST(Instructions::AND))},
+        "nor" => {Some(TokenType::INST(Instructions::NOR))},
+        "xor" => {Some(TokenType::INST(Instructions::XOR))},
+        "ars" => {Some(TokenType::INST(Instructions::ARS))},
+        "lrs" => {Some(TokenType::INST(Instructions::LRS))},
+        "lls" => {Some(TokenType::INST(Instructions::LLS))},
+
+        // Float
+        "fadd" => {Some(TokenType::INST(Instructions::FADD))},
+        "fsub" => {Some(TokenType::INST(Instructions::FSUB))},
+        "fmul" => {Some(TokenType::INST(Instructions::FMUL))},
+        "fdiv" => {Some(TokenType::INST(Instructions::FDIV))},
+        "fsqrt" => {Some(TokenType::INST(Instructions::FSQRT))},
+        "fcmp" => {Some(TokenType::INST(Instructions::FCMP))},
+        "fint" => {Some(TokenType::INST(Instructions::FINT))},
+        "iflo" => {Some(TokenType::INST(Instructions::IFLO))},
+
+        _ => {None}
+    }
+}
+
+fn lex_registers(token: &str) -> Option<TokenType> {
+    match token {
+        "r0" => {Some(TokenType::REG(Registers::R0))},
+        "r1" => {Some(TokenType::REG(Registers::R1))},
+        "r2" => {Some(TokenType::REG(Registers::R2))},
+        "r3" => {Some(TokenType::REG(Registers::R3))},
+        "r4" => {Some(TokenType::REG(Registers::R4))},
+        "r5" => {Some(TokenType::REG(Registers::R5))},
+        "r6" => {Some(TokenType::REG(Registers::R6))},
+        "r7" => {Some(TokenType::REG(Registers::R7))},
+        "r8" => {Some(TokenType::REG(Registers::R8))},
+        "sp" => {Some(TokenType::REG(Registers::SP))},
+        "fp" => {Some(TokenType::REG(Registers::FP))},
+        "pc" => {Some(TokenType::REG(Registers::PC))},
+
+        "f0" => {Some(TokenType::REG(Registers::F0))},
+        "f1" => {Some(TokenType::REG(Registers::F1))},
+        "f2" => {Some(TokenType::REG(Registers::F2))},
+        "f3" => {Some(TokenType::REG(Registers::F3))},
+        "f4" => {Some(TokenType::REG(Registers::F4))},
+        "f5" => {Some(TokenType::REG(Registers::F5))},
+        "f6" => {Some(TokenType::REG(Registers::F6))},
+        "f7" => {Some(TokenType::REG(Registers::F7))},
+        "f8" => {Some(TokenType::REG(Registers::F8))},
+
+        _ => {None}
+    }
+}
+
+fn lex_delimiters(token: &str) -> Option<TokenType> {
+    match token {
+        "{" => {Some(TokenType::DELIM(Delimiters::LBRACE))},
+        "}" => {Some(TokenType::DELIM(Delimiters::RBRACE))},
+        "[" => {Some(TokenType::DELIM(Delimiters::LBRACKET))},
+        "]" => {Some(TokenType::DELIM(Delimiters::RBRACKET))},
+        ";" => {Some(TokenType::DELIM(Delimiters::SEMICOLON))},
+        ":" => {Some(TokenType::DELIM(Delimiters::COLON))},
+
+        _ => {None}
+    }
+}
+
+
 pub fn lex_token(token: &str, line: u32, name: Rc<str>) -> Token {
 
-    
-    Token { kind: TokenType::UNKNOWN(token.to_string()), location: SrcLocation { src_file: name, row: line } }
+    let kind: TokenType = lex_directives(token)
+        .or_else(|| lex_instructions(token))
+        .or_else(|| lex_registers(token))
+        .or_else(|| lex_delimiters(token))
+        .unwrap_or_else(|| TokenType::UNKNOWN(token.to_string()));
+
+    Token { kind, location: SrcLocation { src_file: name, row: line } }
 }

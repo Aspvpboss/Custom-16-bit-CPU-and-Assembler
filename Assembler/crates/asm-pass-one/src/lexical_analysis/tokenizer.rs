@@ -46,8 +46,7 @@ pub fn next_token<'a>(source_file: &'a str, token_line_location: &mut u32) -> Op
     let mut token_start_index: Option<usize> = None;
     let mut prev_char: char = ' ';
     let mut in_string = false;
-    let mut iter = source_file.char_indices();
-    while let Some((index, char)) = iter.next() {
+    for (index, char) in source_file.char_indices() {
 
         if in_string {
             if char == '\"' {
