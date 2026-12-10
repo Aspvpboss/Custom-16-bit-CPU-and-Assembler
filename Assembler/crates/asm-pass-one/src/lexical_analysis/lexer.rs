@@ -85,6 +85,11 @@ pub enum Registers {
 }
 
 #[derive(Debug, PartialEq)]
+pub enum Identifiers {
+    LABEL(String),
+}
+
+#[derive(Debug, PartialEq)]
 pub enum Delimiters {
     LBRACE,
     RBRACE,
@@ -105,12 +110,14 @@ pub enum Immediates {
 #[derive(Debug, PartialEq)]
 pub enum TokenType {
     DIR(Directives),
+    IDEN(Identifiers),
     INST(Instructions),
     REG(Registers),
     IMMED(Immediates),
     DELIM(Delimiters),
     UNKNOWN(String),
 }
+
 
 pub struct Token {
     pub kind: TokenType,    
@@ -292,12 +299,27 @@ fn lex_string_immediate(token_str: &str) -> Option<TokenType> {
     Some(TokenType::IMMED(Immediates::STRING(string_lit)))
 }
 
+// returns true on label, false on non-label
+fn lex_label(token: &str, prev_token: &mut Token) -> bool {
+    if token == ":" {
+        if let TokenType::UNKNOWN(ref mut value) = prev_token.kind {
+            let label_str = std::mem::take(value);
+            prev_token.kind = TokenType::IDEN(Identifiers::LABEL(label_str));
+            return true;
+        }
+        return false
+    }
+    false
+}
 
 
+pub fn lex_token(token: &str, prev_token: &mut Token, line: u32, name: Rc<str>) -> Option<Token> {
 
-pub fn lex_token(token: &str, line: u32, name: Rc<str>) -> Token {
+    if lex_label(token, prev_token) {
+        return None
+    }
 
-    let kind: TokenType = lex_directives(token)
+    let kind = lex_directives(token)
         .or_else(|| lex_instructions(token))
         .or_else(|| lex_registers(token))
         .or_else(|| lex_delimiters(token))
@@ -305,5 +327,5 @@ pub fn lex_token(token: &str, line: u32, name: Rc<str>) -> Token {
         .or_else(|| lex_string_immediate(token))
         .unwrap_or_else(|| TokenType::UNKNOWN(token.to_string()));
 
-    Token { kind, location: SrcLocation { src_file: name, row: line } }
+    Some(Token { kind, location: SrcLocation { src_file: name, row: line } })
 }
