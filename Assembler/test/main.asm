@@ -22,6 +22,14 @@ jmp LABEL_A, A
 
 mov r0 [r1, r2];
 
+
+#-20
+#20
+#0x50
+#0b01110
+#-1.434
+#1.534
+
 /* foo */
 
 /*
@@ -41,10 +49,7 @@ before
 // foo
 after
 
-"Hello World 
-B
-o
-i
+"Hello World Boi
 "
 
 A

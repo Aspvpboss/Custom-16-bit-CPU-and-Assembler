@@ -94,11 +94,20 @@ pub enum Delimiters {
     COLON,
 }
 
+
+#[derive(Debug, PartialEq)]
+pub enum Immediates {
+    INTEGER(i32),
+    FLOAT(f32),
+    STRING(String),
+}
+
 #[derive(Debug, PartialEq)]
 pub enum TokenType {
     DIR(Directives),
     INST(Instructions),
     REG(Registers),
+    IMMED(Immediates),
     DELIM(Delimiters),
     UNKNOWN(String),
 }
@@ -217,6 +226,74 @@ fn lex_delimiters(token: &str) -> Option<TokenType> {
     }
 }
 
+fn lex_number_immediates(token_str: &str) -> Option<TokenType> {
+    let rest = token_str.strip_prefix('#')?;
+
+    let (rest, negative) = match rest.strip_prefix('-') {
+        Some(r) => (r, true),
+        None => (rest, false),
+    };
+
+    // Floats: only plain decimal, no hex/bin float syntax.
+    if rest.contains('.') {
+        let value: f32 = rest.parse().ok()?;
+        let value = if negative { -value } else { value };
+        return Some(TokenType::IMMED(Immediates::FLOAT(value)));
+    }
+
+    let value: i32 = if let Some(hex) = rest.strip_prefix("0x").or_else(|| rest.strip_prefix("0X")) {
+        i32::from_str_radix(hex, 16).ok()?
+    } else if let Some(bin) = rest.strip_prefix("0b").or_else(|| rest.strip_prefix("0B")) {
+        i32::from_str_radix(bin, 2).ok()?
+    } else {
+        rest.parse::<i32>().ok()?
+    };
+
+    let value = if negative { -value } else { value };
+    Some(TokenType::IMMED(Immediates::INTEGER(value)))
+}
+
+
+fn lex_string_immediate(token_str: &str) -> Option<TokenType> {
+
+    
+    let mut first_char = true;
+    let mut prev_char = ' ';
+    let mut string_lit = String::new();
+    let mut chars = token_str.chars();
+    while let Some(ch) = chars.next() {
+
+        if first_char && ch != '\"' {
+            return None;
+        } else {first_char = false}
+
+        if ch == '\\' {
+            match chars.next() {
+                Some('n') => string_lit.push('\n'),
+                Some('t') => string_lit.push('\t'),
+                Some('\\') => string_lit.push('\\'),
+                Some('"') => string_lit.push('"'),
+                Some(other) => {
+                    string_lit.push('\\');
+                    string_lit.push(other);
+                }
+                None => string_lit.push('\\'),
+            }
+        } else {
+            string_lit.push(ch);
+        }
+
+        prev_char = ch;
+    }
+
+    if prev_char != '\"'{
+        return None;
+    }
+    Some(TokenType::IMMED(Immediates::STRING(string_lit)))
+}
+
+
+
 
 pub fn lex_token(token: &str, line: u32, name: Rc<str>) -> Token {
 
@@ -224,6 +301,8 @@ pub fn lex_token(token: &str, line: u32, name: Rc<str>) -> Token {
         .or_else(|| lex_instructions(token))
         .or_else(|| lex_registers(token))
         .or_else(|| lex_delimiters(token))
+        .or_else(|| lex_number_immediates(token))
+        .or_else(|| lex_string_immediate(token))
         .unwrap_or_else(|| TokenType::UNKNOWN(token.to_string()));
 
     Token { kind, location: SrcLocation { src_file: name, row: line } }
