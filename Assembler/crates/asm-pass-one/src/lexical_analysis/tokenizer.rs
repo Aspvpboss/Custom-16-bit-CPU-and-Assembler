@@ -37,7 +37,7 @@ fn drop_token<'a>(
 }
 
 
-pub fn next_token<'a>(source_file: &'a str, token_line_location: &mut usize) -> Option<(&'a str, &'a str)>{
+pub fn next_token<'a>(source_file: &'a str, token_line_location: &mut u32) -> Option<(&'a str, &'a str)>{
 
     if source_file.is_empty() {
         return None
@@ -46,8 +46,7 @@ pub fn next_token<'a>(source_file: &'a str, token_line_location: &mut usize) -> 
     let mut token_start_index: Option<usize> = None;
     let mut prev_char: char = ' ';
     let mut in_string = false;
-    let mut iter = source_file.char_indices();
-    while let Some((index, char)) = iter.next() {
+    for (index, char) in source_file.char_indices() {
 
         if in_string {
             if char == '\"' {

@@ -3,7 +3,7 @@ use asm_pass_one::lexical_analysis::tokenizer::{self, next_token};
 
 fn collect_tokens(mut source: String) -> Vec<String> {
 
-    let mut foo_two: usize = 0;
+    let mut foo_two: u32 = 0;
     let mut source = source.as_str();
     let mut tokens = Vec::new();
     while let Some((token, remaining)) = next_token(source, &mut foo_two) {
@@ -16,7 +16,7 @@ fn collect_tokens(mut source: String) -> Vec<String> {
 #[test]
 fn basic_test() {
     let source = "Test Test Test";
-    let mut foo_two: usize = 0;
+    let mut foo_two: u32 = 0;
 
     let (token, source) = next_token(source, &mut foo_two).unwrap();
     assert_eq!(token, "Test");
@@ -33,7 +33,7 @@ fn basic_test() {
 #[test]
 fn special_characters() {
     let source = ";[r1];[r2];";
-    let mut foo_two: usize = 0;
+    let mut foo_two: u32 = 0;
 
     let (token, source) = next_token(source, &mut foo_two).unwrap();
     assert_eq!(token, ";");
@@ -68,7 +68,7 @@ fn special_characters() {
 
 #[test]
 fn empty_and_whitespace_only() {
-    let mut foo_two: usize = 0;
+    let mut foo_two: u32 = 0;
     assert_eq!(next_token("", &mut foo_two), None);
     // Whitespace-only input should return None (or no tokens)
     assert_eq!(next_token("   \n\t  ", &mut foo_two), None);

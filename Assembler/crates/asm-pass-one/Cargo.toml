@@ -6,3 +6,4 @@ edition.workspace = true
 [dependencies]
 asm-core.workspace = true
 asm-cli.workspace = true
+peak_alloc = "0.3.0"

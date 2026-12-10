@@ -2,3 +2,6 @@
 name = "asm-core"
 version.workspace = true
 edition.workspace = true
+
+[dependencies]
+peak_alloc = "0.3.0"
